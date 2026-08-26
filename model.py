@@ -155,8 +155,57 @@ def confidence_interval_from_se(point_estimate, standard_error, confidence_level
 
     return float(lower), float(upper)
 
-# Step 9 - required_sample_size_per_variant (not yet solved)
-# TODO: implement
+# Step 9 - required_sample_size_per_variant
+def required_sample_size_per_variant(
+    baseline_rate,
+    minimum_detectable_effect,
+    alpha,
+    power
+):
+    """Return the minimum required sample size per variant."""
+    if not 0.0 < baseline_rate < 1.0:
+        raise ValueError("baseline_rate must be between 0 and 1.")
+
+    if minimum_detectable_effect <= 0:
+        raise ValueError("minimum_detectable_effect must be positive.")
+
+    if baseline_rate + minimum_detectable_effect > 1.0:
+        raise ValueError("baseline_rate + minimum_detectable_effect must be <= 1.")
+
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must be between 0 and 1.")
+
+    if not 0.0 < power < 1.0:
+        raise ValueError("power must be between 0 and 1.")
+
+    p_a = baseline_rate
+    p_b = baseline_rate + minimum_detectable_effect
+
+    # Critical values for a two-sided test and the desired power.
+    z_alpha = standard_normal_ppf(1.0 - alpha / 2.0)
+    z_power = standard_normal_ppf(power)
+
+    # Pooled variance under the null hypothesis.
+    pooled_p = (p_a + p_b) / 2.0
+    pooled_variance = 2.0 * pooled_p * (1.0 - pooled_p)
+
+    # Unpooled variance under the alternative hypothesis.
+    alternative_variance = (
+        p_a * (1.0 - p_a)
+        + p_b * (1.0 - p_b)
+    )
+
+    effect = p_b - p_a
+
+    n = (
+        (
+            z_alpha * math.sqrt(pooled_variance)
+            + z_power * math.sqrt(alternative_variance)
+        )
+        / effect
+    ) ** 2
+
+    return int(math.ceil(n))
 
 # Step 10 - statistical_power (not yet solved)
 # TODO: implement
