@@ -408,8 +408,6 @@ def difference_in_differences_simple(
     return float(treated_change - control_change)
 
 # Step 17 - build_did_design_matrix
-import numpy as np
-
 def build_did_design_matrix(treatment_indicator, post_indicator):
     """Return the DiD design matrix [intercept, treatment, post, treatment*post]."""
     treatment = np.asarray(treatment_indicator, dtype=float)
