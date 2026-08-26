@@ -407,8 +407,26 @@ def difference_in_differences_simple(
 
     return float(treated_change - control_change)
 
-# Step 17 - build_did_design_matrix (not yet solved)
-# TODO: implement
+# Step 17 - build_did_design_matrix
+import numpy as np
+
+def build_did_design_matrix(treatment_indicator, post_indicator):
+    """Return the DiD design matrix [intercept, treatment, post, treatment*post]."""
+    treatment = np.asarray(treatment_indicator, dtype=float)
+    post = np.asarray(post_indicator, dtype=float)
+
+    if treatment.ndim != 1 or post.ndim != 1:
+        raise ValueError("Inputs must be 1-D array-like values.")
+
+    if len(treatment) != len(post):
+        raise ValueError("Indicators must have the same length.")
+
+    return np.column_stack([
+        np.ones(len(treatment)),
+        treatment,
+        post,
+        treatment * post
+    ])
 
 # Step 18 - ols_normal_equations (not yet solved)
 # TODO: implement
