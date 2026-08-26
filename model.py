@@ -272,8 +272,47 @@ def chi_square_statistic(observed_counts, expected_counts):
 
     return float(np.sum((observed - expected) ** 2 / expected))
 
-# Step 12 - sample_ratio_mismatch_check (not yet solved)
-# TODO: implement
+# Step 12 - sample_ratio_mismatch_check
+def sample_ratio_mismatch_check(observed_counts, expected_ratios, alpha):
+    """Return chi-square SRM diagnostic results for two variants."""
+    observed = np.asarray(observed_counts, dtype=float)
+    ratios = np.asarray(expected_ratios, dtype=float)
+
+    if observed.shape != (2,) or ratios.shape != (2,):
+        raise ValueError("observed_counts and expected_ratios must each have length 2.")
+
+    if np.any(observed < 0):
+        raise ValueError("observed_counts must be nonnegative.")
+
+    if np.any(ratios <= 0):
+        raise ValueError("expected_ratios must be positive.")
+
+    if not math.isclose(float(np.sum(ratios)), 1.0, rel_tol=1e-9, abs_tol=1e-9):
+        raise ValueError("expected_ratios must sum to 1.")
+
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must be between 0 and 1.")
+
+    total_observed = float(np.sum(observed))
+    expected_counts = total_observed * ratios
+
+    # Pearson chi-square statistic.
+    chi_square = chi_square_statistic(observed, expected_counts)
+
+    # For chi-square with 1 degree of freedom:
+    # P(X >= x) = 2 * [1 - Phi(sqrt(x))].
+    p_value = 2.0 * (
+        1.0 - standard_normal_cdf(math.sqrt(chi_square))
+    )
+
+    # Guard against tiny floating-point excursions outside [0, 1].
+    p_value = max(0.0, min(1.0, float(p_value)))
+
+    return {
+        "chi_square": float(chi_square),
+        "p_value": p_value,
+        "srm_detected": bool(p_value < alpha),
+    }
 
 # Step 13 - bonferroni_correction (not yet solved)
 # TODO: implement
