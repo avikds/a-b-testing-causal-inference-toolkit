@@ -252,8 +252,25 @@ def statistical_power(sample_size_per_variant, baseline_rate, effect_size, alpha
 
     return float(power)
 
-# Step 11 - chi_square_statistic (not yet solved)
-# TODO: implement
+# Step 11 - chi_square_statistic
+def chi_square_statistic(observed_counts, expected_counts):
+    """Return the Pearson chi-square statistic comparing observed to expected counts."""
+    observed = np.asarray(observed_counts, dtype=float)
+    expected = np.asarray(expected_counts, dtype=float)
+
+    if observed.ndim != 1 or expected.ndim != 1:
+        raise ValueError("Inputs must be 1-D array-like values.")
+
+    if len(observed) != len(expected):
+        raise ValueError("Observed and expected counts must have the same length.")
+
+    if np.any(observed < 0) or np.any(expected < 0):
+        raise ValueError("Counts must be nonnegative.")
+
+    if np.any(expected == 0):
+        raise ValueError("Expected counts must be positive.")
+
+    return float(np.sum((observed - expected) ** 2 / expected))
 
 # Step 12 - sample_ratio_mismatch_check (not yet solved)
 # TODO: implement
