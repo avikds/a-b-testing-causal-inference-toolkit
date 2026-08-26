@@ -117,8 +117,10 @@ def two_proportion_z_statistic(p_a, p_b, pooled_se):
 
     return float((p_b - p_a) / pooled_se)
 
-# Step 6 - two_sided_p_value (not yet solved)
-# TODO: implement
+# Step 6 - two_sided_p_value
+def two_sided_p_value(z):
+    """Return the two-sided p-value for a standard normal z-statistic."""
+    return float(2.0 * (1.0 - standard_normal_cdf(abs(z))))
 
 # Step 7 - unpooled_standard_error (not yet solved)
 # TODO: implement
