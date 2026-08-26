@@ -335,8 +335,50 @@ def bonferroni_correction(p_values, alpha):
 
     return p_values <= alpha / m
 
-# Step 14 - benjamini_hochberg_correction (not yet solved)
-# TODO: implement
+# Step 14 - benjamini_hochberg_correction
+def benjamini_hochberg_correction(p_values, alpha):
+    """Return a boolean array marking BH-significant hypotheses at level alpha."""
+    p_values = np.asarray(p_values, dtype=float)
+
+    if p_values.ndim != 1:
+        raise ValueError("p_values must be a 1-D array-like.")
+
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must be between 0 and 1.")
+
+    if np.any((p_values < 0.0) | (p_values > 1.0)):
+        raise ValueError("p-values must be between 0 and 1.")
+
+    m = len(p_values)
+
+    if m == 0:
+        return np.array([], dtype=bool)
+
+    # Sort p-values while keeping track of their original positions.
+    order = np.argsort(p_values)
+    sorted_p = p_values[order]
+
+    # BH thresholds: (i / m) * alpha, where i starts at 1.
+    ranks = np.arange(1, m + 1)
+    thresholds = (ranks / m) * alpha
+
+    # Find the largest rank satisfying p_(i) <= (i/m) * alpha.
+    significant = sorted_p <= thresholds
+
+    if not np.any(significant):
+        return np.zeros(m, dtype=bool)
+
+    max_rank = np.max(np.where(significant)[0])
+
+    # Every hypothesis up to the largest qualifying rank is rejected.
+    rejected_sorted = np.zeros(m, dtype=bool)
+    rejected_sorted[:max_rank + 1] = True
+
+    # Restore the original input order.
+    result = np.zeros(m, dtype=bool)
+    result[order] = rejected_sorted
+
+    return result
 
 # Step 15 - group_mean_change (not yet solved)
 # TODO: implement
