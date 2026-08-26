@@ -456,8 +456,64 @@ def did_effect_from_regression(treatment_indicator, post_indicator, outcomes):
 
     return float(coefficients[3])
 
-# Step 20 - fit_synthetic_control_weights (not yet solved)
-# TODO: implement
+# Step 20 - fit_synthetic_control_weights
+def fit_synthetic_control_weights(
+    treated_pre,
+    donor_pre,
+    num_iterations=5000,
+    learning_rate=0.01
+):
+    """Fit non-negative donor weights that sum to 1."""
+    treated = np.asarray(treated_pre, dtype=float)
+    donors = np.asarray(donor_pre, dtype=float)
+
+    if treated.ndim != 1:
+        raise ValueError("treated_pre must be 1-D.")
+
+    if donors.ndim != 2:
+        raise ValueError("donor_pre must be 2-D.")
+
+    if donors.shape[0] != len(treated):
+        raise ValueError(
+            "donor_pre and treated_pre must have the same number of pre-periods."
+        )
+
+    if donors.shape[1] == 0:
+        raise ValueError("donor_pre must contain at least one donor.")
+
+    if num_iterations <= 0:
+        raise ValueError("num_iterations must be positive.")
+
+    if learning_rate <= 0:
+        raise ValueError("learning_rate must be positive.")
+
+    n_donors = donors.shape[1]
+
+    # Initialize at the center of the simplex.
+    weights = np.full(n_donors, 1.0 / n_donors)
+
+    # Project a vector onto the probability simplex:
+    # w_i >= 0 and sum(w_i) = 1.
+    def project_simplex(v):
+        u = np.sort(v)[::-1]
+        cssv = np.cumsum(u) - 1.0
+        ind = np.arange(1, len(v) + 1)
+        rho = np.nonzero(u - cssv / ind > 0)[0][-1]
+        theta = cssv[rho] / (rho + 1.0)
+        return np.maximum(v - theta, 0.0)
+
+    # Minimize ||donor_pre @ w - treated_pre||^2
+    # using projected gradient descent.
+    for _ in range(num_iterations):
+        prediction = donors @ weights
+        residual = prediction - treated
+
+        gradient = 2.0 * (donors.T @ residual)
+
+        weights = weights - learning_rate * gradient
+        weights = project_simplex(weights)
+
+    return weights
 
 # Step 21 - synthetic_control_effect (not yet solved)
 # TODO: implement
