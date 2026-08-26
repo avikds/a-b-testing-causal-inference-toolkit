@@ -88,8 +88,15 @@ def standard_normal_ppf(p):
         / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1.0)
     )
 
-# Step 3 - pooled_proportion (not yet solved)
-# TODO: implement
+# Step 3 - pooled_proportion
+def pooled_proportion(successes_a, total_a, successes_b, total_b):
+    """Compute the pooled success proportion across two groups."""
+    if total_a <= 0 or total_b <= 0:
+        raise ValueError("Group totals must be positive.")
+
+    pooled = (successes_a + successes_b) / (total_a + total_b)
+
+    return float(pooled)
 
 # Step 4 - pooled_standard_error (not yet solved)
 # TODO: implement
