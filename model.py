@@ -394,8 +394,18 @@ def group_mean_change(pre_outcomes, post_outcomes):
 
     return float(np.mean(post) - np.mean(pre))
 
-# Step 16 - difference_in_differences_simple (not yet solved)
-# TODO: implement
+# Step 16 - difference_in_differences_simple
+def difference_in_differences_simple(
+    treated_pre,
+    treated_post,
+    control_pre,
+    control_post
+):
+    """Return the simple difference-in-differences estimate."""
+    treated_change = group_mean_change(treated_pre, treated_post)
+    control_change = group_mean_change(control_pre, control_post)
+
+    return float(treated_change - control_change)
 
 # Step 17 - build_did_design_matrix (not yet solved)
 # TODO: implement
