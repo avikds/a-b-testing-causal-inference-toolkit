@@ -515,8 +515,46 @@ def fit_synthetic_control_weights(
 
     return weights
 
-# Step 21 - synthetic_control_effect (not yet solved)
-# TODO: implement
+# Step 21 - synthetic_control_effect
+def synthetic_control_effect(treated_post, donor_post, weights):
+    """Build the synthetic counterfactual, gaps, and average treatment effect."""
+    treated = np.asarray(treated_post, dtype=float)
+    donors = np.asarray(donor_post, dtype=float)
+    weights = np.asarray(weights, dtype=float)
+
+    if treated.ndim != 1:
+        raise ValueError("treated_post must be 1-D.")
+
+    if donors.ndim != 2:
+        raise ValueError("donor_post must be 2-D.")
+
+    if weights.ndim != 1:
+        raise ValueError("weights must be 1-D.")
+
+    if donors.shape[0] != len(treated):
+        raise ValueError(
+            "donor_post and treated_post must have the same number of periods."
+        )
+
+    if donors.shape[1] != len(weights):
+        raise ValueError(
+            "Number of donor columns must match the number of weights."
+        )
+
+    # Synthetic counterfactual for each post-period.
+    synthetic = donors @ weights
+
+    # Treatment effect (gap) for each post-period.
+    gap = treated - synthetic
+
+    # Average treatment effect across the post-period.
+    average_effect = float(np.mean(gap))
+
+    return {
+        "synthetic": synthetic,
+        "gap": gap,
+        "average_effect": average_effect,
+    }
 
 # Step 22 - ship_decision (not yet solved)
 # TODO: implement
