@@ -136,8 +136,24 @@ def unpooled_standard_error(successes_a, total_a, successes_b, total_b):
         + p_b * (1.0 - p_b) / total_b
     ))
 
-# Step 8 - confidence_interval_from_se (not yet solved)
-# TODO: implement
+# Step 8 - confidence_interval_from_se
+def confidence_interval_from_se(point_estimate, standard_error, confidence_level):
+    """Return a two-sided normal-approximation confidence interval."""
+    if not 0.0 < confidence_level < 1.0:
+        raise ValueError("confidence_level must be between 0 and 1.")
+
+    if standard_error < 0:
+        raise ValueError("standard_error must be non-negative.")
+
+    alpha = 1.0 - confidence_level
+    critical_value = standard_normal_ppf(1.0 - alpha / 2.0)
+
+    margin_of_error = critical_value * standard_error
+
+    lower = point_estimate - margin_of_error
+    upper = point_estimate + margin_of_error
+
+    return float(lower), float(upper)
 
 # Step 9 - required_sample_size_per_variant (not yet solved)
 # TODO: implement
