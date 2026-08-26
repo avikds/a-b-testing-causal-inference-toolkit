@@ -122,8 +122,19 @@ def two_sided_p_value(z):
     """Return the two-sided p-value for a standard normal z-statistic."""
     return float(2.0 * (1.0 - standard_normal_cdf(abs(z))))
 
-# Step 7 - unpooled_standard_error (not yet solved)
-# TODO: implement
+# Step 7 - unpooled_standard_error
+def unpooled_standard_error(successes_a, total_a, successes_b, total_b):
+    """Return the unpooled standard error of the difference between two proportions."""
+    if total_a <= 0 or total_b <= 0:
+        raise ValueError("Sample sizes must be positive.")
+
+    p_a = successes_a / total_a
+    p_b = successes_b / total_b
+
+    return float(math.sqrt(
+        p_a * (1.0 - p_a) / total_a
+        + p_b * (1.0 - p_b) / total_b
+    ))
 
 # Step 8 - confidence_interval_from_se (not yet solved)
 # TODO: implement
