@@ -314,8 +314,26 @@ def sample_ratio_mismatch_check(observed_counts, expected_ratios, alpha):
         "srm_detected": bool(p_value < alpha),
     }
 
-# Step 13 - bonferroni_correction (not yet solved)
-# TODO: implement
+# Step 13 - bonferroni_correction
+def bonferroni_correction(p_values, alpha):
+    """Return a boolean array indicating Bonferroni-significant p-values."""
+    p_values = np.asarray(p_values, dtype=float)
+
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must be between 0 and 1.")
+
+    if p_values.ndim != 1:
+        raise ValueError("p_values must be a 1-D array-like.")
+
+    if np.any((p_values < 0.0) | (p_values > 1.0)):
+        raise ValueError("p-values must be between 0 and 1.")
+
+    m = len(p_values)
+
+    if m == 0:
+        return np.array([], dtype=bool)
+
+    return p_values <= alpha / m
 
 # Step 14 - benjamini_hochberg_correction (not yet solved)
 # TODO: implement
