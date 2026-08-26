@@ -109,8 +109,13 @@ def pooled_standard_error(pooled_p, total_a, total_b):
         (1.0 / total_a + 1.0 / total_b)
     )
 
-# Step 5 - two_proportion_z_statistic (not yet solved)
-# TODO: implement
+# Step 5 - two_proportion_z_statistic
+def two_proportion_z_statistic(p_a, p_b, pooled_se):
+    """Return the z-statistic for a two-proportion test."""
+    if pooled_se <= 0:
+        raise ValueError("Pooled standard error must be positive.")
+
+    return float((p_b - p_a) / pooled_se)
 
 # Step 6 - two_sided_p_value (not yet solved)
 # TODO: implement
