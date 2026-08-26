@@ -98,8 +98,16 @@ def pooled_proportion(successes_a, total_a, successes_b, total_b):
 
     return float(pooled)
 
-# Step 4 - pooled_standard_error (not yet solved)
-# TODO: implement
+# Step 4 - pooled_standard_error
+def pooled_standard_error(pooled_p, total_a, total_b):
+    """Standard error of the difference in two proportions under the pooled null."""
+    if total_a <= 0 or total_b <= 0:
+        raise ValueError("Sample sizes must be positive.")
+
+    return math.sqrt(
+        pooled_p * (1.0 - pooled_p) *
+        (1.0 / total_a + 1.0 / total_b)
+    )
 
 # Step 5 - two_proportion_z_statistic (not yet solved)
 # TODO: implement
