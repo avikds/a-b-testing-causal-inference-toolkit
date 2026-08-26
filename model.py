@@ -207,8 +207,50 @@ def required_sample_size_per_variant(
 
     return int(math.ceil(n))
 
-# Step 10 - statistical_power (not yet solved)
-# TODO: implement
+# Step 10 - statistical_power
+def statistical_power(sample_size_per_variant, baseline_rate, effect_size, alpha):
+    """Return the power of a two-proportion z-test for the given design."""
+    if sample_size_per_variant <= 0:
+        raise ValueError("sample_size_per_variant must be positive.")
+
+    if not 0.0 < baseline_rate < 1.0:
+        raise ValueError("baseline_rate must be between 0 and 1.")
+
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must be between 0 and 1.")
+
+    alternative_rate = baseline_rate + effect_size
+
+    if not 0.0 <= alternative_rate <= 1.0:
+        raise ValueError(
+            "baseline_rate + effect_size must be between 0 and 1."
+        )
+
+    n = float(sample_size_per_variant)
+
+    # Use the absolute effect size so that positive and negative
+    # effects have the same statistical power.
+    effect = abs(effect_size)
+
+    # Pooled proportion under the null hypothesis.
+    pooled_p = (baseline_rate + alternative_rate) / 2.0
+
+    # Standard error of the difference under the pooled null.
+    pooled_se = math.sqrt(
+        pooled_p * (1.0 - pooled_p) * (2.0 / n)
+    )
+
+    # Critical value for a two-sided test.
+    z_critical = standard_normal_ppf(1.0 - alpha / 2.0)
+
+    # Standardized effect under the alternative.
+    z_effect = effect / pooled_se
+
+    # Probability of exceeding the critical value in the
+    # direction of the true effect.
+    power = 1.0 - standard_normal_cdf(z_critical - z_effect)
+
+    return float(power)
 
 # Step 11 - chi_square_statistic (not yet solved)
 # TODO: implement
