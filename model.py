@@ -380,8 +380,19 @@ def benjamini_hochberg_correction(p_values, alpha):
 
     return result
 
-# Step 15 - group_mean_change (not yet solved)
-# TODO: implement
+# Step 15 - group_mean_change
+def group_mean_change(pre_outcomes, post_outcomes):
+    """Return the change in mean outcome from the pre-period to the post-period."""
+    pre = np.asarray(pre_outcomes, dtype=float)
+    post = np.asarray(post_outcomes, dtype=float)
+
+    if pre.ndim != 1 or post.ndim != 1:
+        raise ValueError("Inputs must be 1-D array-like values.")
+
+    if len(pre) == 0 or len(post) == 0:
+        raise ValueError("Inputs must not be empty.")
+
+    return float(np.mean(post) - np.mean(pre))
 
 # Step 16 - difference_in_differences_simple (not yet solved)
 # TODO: implement
