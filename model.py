@@ -426,8 +426,27 @@ def build_did_design_matrix(treatment_indicator, post_indicator):
         treatment * post
     ])
 
-# Step 18 - ols_normal_equations (not yet solved)
-# TODO: implement
+# Step 18 - ols_normal_equations
+def ols_normal_equations(design_matrix, outcomes):
+    """Fit OLS using the normal equations and return the coefficient vector."""
+    X = np.asarray(design_matrix, dtype=float)
+    y = np.asarray(outcomes, dtype=float)
+
+    if X.ndim != 2:
+        raise ValueError("design_matrix must be 2-D.")
+
+    if y.ndim != 1:
+        raise ValueError("outcomes must be 1-D.")
+
+    if X.shape[0] != len(y):
+        raise ValueError("design_matrix and outcomes must have the same number of rows.")
+
+    # Normal equations:
+    # beta = (X^T X)^(-1) X^T y
+    #
+    # solve() is preferred to explicitly computing the inverse because
+    # it is numerically more stable.
+    return np.linalg.solve(X.T @ X, X.T @ y)
 
 # Step 19 - did_effect_from_regression (not yet solved)
 # TODO: implement
