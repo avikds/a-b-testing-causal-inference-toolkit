@@ -33,21 +33,6 @@ python scaffold.py
 - [x] **21.** synthetic_control_effect
 - [x] **22.** ship_decision
 
-## Results
+---
 
-```
-Required per-variant sample size: 3841
-Observed rates: A=0.1008 (n=3841), B=0.1234 (n=3841)
-SRM chi-square=0.0000, mismatch_detected=False
-Primary test: z=3.1465, p=0.0017
-95% CI for lift (B-A): [0.0086, 0.0368]
-Achieved power at MDE: 0.7999
-Guardrail p-values: [0.012, 0.2, 0.045, 0.6]
-Bonferroni significant: [ True False False False]
-BH-FDR significant:    [ True False False False]
-DiD (simple means): 1.7000
-DiD (OLS interaction coef): 1.7000
-Synthetic control weights: [0.269 0.391 0.34 ]
-Synthetic control average post-period effect: 1.0275
-Ship decision: {'ship': True, 'reason': 'ship'}
-```
+Built on Deep-ML.
